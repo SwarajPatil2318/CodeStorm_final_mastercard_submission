@@ -1,0 +1,1108 @@
+vectors:
+  - vector_id: IL-001
+    name: Synthetic Identity Fabrication
+    category: Identity Layer
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: Combines a valid SSN (often from minors, elderly, or deceased
+      via SSNVS gaps) with fabricated PII to open accounts across 3-5 issuers over
+      6-18 months. The Federal Reserve estimates synthetic identity fraud at $6B+
+      annually. Detection requires cross-issuer graph linkage on SSN, address, phone,
+      and device clusters since no single issuer sees the full bust-out pattern.
+    prevalence_weight: 5.0
+    generation_params:
+      num_identities: 200
+      bust_out_horizon_months: 12
+      issuers_per_identity:
+        - 3
+        - 5
+      credit_line_range_usd:
+        - 500
+        - 25000
+      amount_profile: high_value
+    expected_difficulty: 0.85
+  - vector_id: IL-002
+    name: Credit Header Hijack
+    category: Identity Layer
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: Exploits the FCRA-mandated metro2 credit reporting format
+      by injecting a fraudulent authorized-user tradeline onto a victim's credit header.
+      The attacker piggybacks on a high-FICO profile, inflating their own thin-file
+      score by 60-120 points within one reporting cycle (30 days). Detectable via
+      velocity of AU additions and age-of-file anomalies.
+    prevalence_weight: 2.0
+    generation_params:
+      victim_fico_range:
+        - 720
+        - 850
+      au_additions_per_month:
+        - 2
+        - 8
+      tradeline_age_months:
+        - 24
+        - 120
+      amount_profile: high_value
+    expected_difficulty: 0.55
+  - vector_id: IL-003
+    name: Deepfake KYC Video Bypass
+    category: Identity Layer
+    modality: audio_visual
+    network_level: single_issuer
+    real_world_grounding: Uses real-time face-swap models (e.g., FaceFusion, DeepFaceLive)
+      to pass liveness checks during video KYC onboarding. Modern attacks inject a
+      virtual camera via v4l2loopback or OBS, feeding a GAN-generated face that blinks
+      and turns on command. Sensity AI reported a 10x increase in deepfake KYC attempts
+      in 2024. Key tells include temporal flickering at face boundaries and inconsistent
+      specular reflection on the iris.
+    prevalence_weight: 2.0
+    generation_params:
+      resolution: 1080p
+      fps: 30
+      liveness_challenges:
+        - blink
+        - head_turn
+        - smile
+      injection_method: virtual_camera
+    expected_difficulty: 0.9
+  - vector_id: IL-004
+    name: Credential Stuffing Cascade
+    category: Identity Layer
+    modality: behavioral
+    network_level: multi_issuer
+    real_world_grounding: Leverages breached credential databases (e.g., COMB - 3.2B
+      records) to attempt automated login across banking portals. Attacks use residential
+      proxies rotating /24 blocks to evade IP-rate limits, with request intervals
+      randomized between 8-30 seconds to mimic human cadence. Success rates of 0.1-2%
+      on credential pairs yield thousands of account takeovers per million attempts.
+      Fingerprint signals include abnormal JS execution timing and canvas hash uniformity
+      across sessions.
+    prevalence_weight: 4.0
+    generation_params:
+      credential_pairs: 100000
+      success_rate: 0.015
+      proxy_pool_size: 5000
+      request_interval_ms:
+        - 8000
+        - 30000
+      perturbed_dimensions:
+        - geo
+        - device_fingerprint
+        - login_hour
+      deviation_magnitude: 4.0
+    expected_difficulty: 0.5
+  - vector_id: SE-001
+    name: Authorised Push Payment Vishing
+    category: Social Engineering & Human Channel
+    modality: text
+    network_level: single_issuer
+    real_world_grounding: "Caller-ID spoofing via SIP INVITE header manipulation to\
+      \ display the bank's genuine number. The attacker impersonates a fraud analyst,\
+      \ references the victim's last legitimate transaction (obtained via prior phishing),\
+      \ and coaches them through an \"urgent\" Faster Payment transfer. UK Finance\
+      \ reported \xA3239.3M in APP losses in H1 2023. Transcript analysis reveals\
+      \ urgency markers, authority claims, and isolation tactics."
+    prevalence_weight: 2.0
+    generation_params:
+      call_duration_seconds:
+        - 180
+        - 600
+      spoofed_cli: true
+      urgency_phrases_per_minute:
+        - 3
+        - 7
+      transfer_amount_usd:
+        - 2000
+        - 50000
+    expected_difficulty: 0.7
+  - vector_id: SE-002
+    name: Romance Scam Long-Con
+    category: Social Engineering & Human Channel
+    modality: text
+    network_level: multi_issuer
+    real_world_grounding: Multi-month grooming campaign across dating platforms and
+      encrypted messaging apps. FBI IC3 data shows $1.3B in romance scam losses in
+      2022, with median victim loss of $4,400. The attacker builds trust over 30-90
+      days before introducing a financial crisis. NLP detection targets sentiment
+      escalation curves, financial topic injection timing, and platform-migration
+      requests from public to encrypted channels.
+    prevalence_weight: 5.0
+    generation_params:
+      grooming_duration_days:
+        - 30
+        - 120
+      message_count:
+        - 500
+        - 3000
+      financial_ask_escalation:
+        - 500
+        - 5000
+        - 25000
+      platforms:
+        - dating_app
+        - whatsapp
+        - telegram
+    expected_difficulty: 0.75
+  - vector_id: SE-003
+    name: Business Email Compromise
+    category: Social Engineering & Human Channel
+    modality: text
+    network_level: multi_issuer
+    real_world_grounding: "Attacker compromises or spoofs a vendor/CEO email via homoglyph\
+      \ domains (e.g., rn\u2192m substitution) or OAuth token theft from M365/Google\
+      \ Workspace. FBI IC3 reports BEC losses of $2.9B in 2023. The fraudulent email\
+      \ modifies wire instructions in an existing invoice thread, changing only the\
+      \ beneficiary account (ACH routing or SWIFT BIC). Header analysis reveals envelope-from\
+      \ / display-from mismatches and DKIM alignment failures."
+    prevalence_weight: 5.0
+    generation_params:
+      email_thread_depth:
+        - 3
+        - 8
+      homoglyph_substitutions:
+        - 1
+        - 3
+      wire_amount_usd:
+        - 25000
+        - 500000
+      reply_chain_hijack: true
+    expected_difficulty: 0.65
+  - vector_id: SE-004
+    name: Tech Support Remote Access Scam
+    category: Social Engineering & Human Channel
+    modality: behavioral
+    network_level: single_issuer
+    real_world_grounding: Attacker cold-calls or uses pop-up browser alerts to convince
+      the victim to install AnyDesk/TeamViewer (identified by RDP/VNC protocol signatures
+      on port 5938 or 5900). Once connected, the attacker navigates to the victim's
+      banking portal while the screen is "locked" with a fake Windows update overlay.
+      Detection keys on remote-desktop process hashes appearing in device telemetry
+      during active banking sessions, plus mouse-movement entropy dropping to near-zero
+      (programmatic control).
+    prevalence_weight: 2.0
+    generation_params:
+      remote_tool:
+        - anydesk
+        - teamviewer
+      session_duration_minutes:
+        - 15
+        - 45
+      mouse_entropy_threshold: 0.1
+      transfer_count:
+        - 1
+        - 5
+    expected_difficulty: 0.6
+  - vector_id: DF-001
+    name: Synthetic Pay Stub Generation
+    category: Document & Artifact Forgery
+    modality: audio_visual
+    network_level: single_issuer
+    real_world_grounding: GAN-generated pay stubs using employer template libraries
+      sold on Telegram for $25-75 per document. Modern generators replicate ADP/Paychex
+      PDF metadata (CreatorTool, ModDate) and embed valid EIN/FEIN numbers. Income
+      verification services like Equifax TWN catch only 60% of synthetic stubs. Detection
+      relies on PDF linearization artifacts, font-substitution anomalies, and cross-referencing
+      stated employer against IRS e-Services EIN databases.
+    prevalence_weight: 5.0
+    generation_params:
+      employer_templates: 50
+      income_range_annual_usd:
+        - 35000
+        - 250000
+      pdf_metadata_spoof: true
+      font_families:
+        - arial
+        - calibri
+        - helvetica
+    expected_difficulty: 0.7
+  - vector_id: DF-002
+    name: Forged Bank Statement for Credit Application
+    category: Document & Artifact Forgery
+    modality: audio_visual
+    network_level: single_issuer
+    real_world_grounding: 'Altered PDF bank statements with modified balances and
+      transaction histories to inflate deposit levels for mortgage/loan qualification.
+      Tools like PDF-XChange or Acrobat''s preflight module leave incremental save
+      signatures (xref table with multiple startxref entries). The average balance
+      inflation is 3-5x actual. Detection via PDF forensics: checking /ModDate vs
+      /CreationDate drift, embedded font subsetting inconsistencies, and cross-referencing
+      aggregated balance against Plaid/Yodlee data.'
+    prevalence_weight: 2.0
+    generation_params:
+      balance_inflation_factor:
+        - 3.0
+        - 5.0
+      transaction_history_months: 3
+      statement_pages:
+        - 2
+        - 6
+      target_products:
+        - mortgage
+        - personal_loan
+        - auto_loan
+    expected_difficulty: 0.65
+  - vector_id: DF-003
+    name: Counterfeit Cashier's Check
+    category: Document & Artifact Forgery
+    modality: tabular
+    network_level: multi_issuer
+    real_world_grounding: "High-quality counterfeit cashier's checks exploiting the\
+      \ Reg CC next-day availability rule (12 CFR \xA7229.10). Fraudster deposits\
+      \ a counterfeit check for $8,000-$15,000 and withdraws against provisional credit\
+      \ before the drawee bank returns the item via the Fed's forward-collection process\
+      \ (typically 2-5 business days). MICR line (E-13B font) encoding includes valid\
+      \ routing/transit numbers but fabricated serial numbers. Detection via check-image\
+      \ analytics on the X9.100-187 image cash letter format."
+    prevalence_weight: 5.0
+    generation_params:
+      check_amount_range_usd:
+        - 5000
+        - 25000
+      provisional_credit_window_hours: 24
+      micr_routing_valid: true
+      serial_collision_check: true
+      amount_profile: high_value
+    expected_difficulty: 0.45
+  - vector_id: DF-004
+    name: Altered Government Identity Document
+    category: Document & Artifact Forgery
+    modality: audio_visual
+    network_level: single_issuer
+    real_world_grounding: Physical or digital alteration of driver's licenses and
+      passports. Physical forgeries use teslin/polycarbonate substrate with UV-reactive
+      ink overlays (OVI). Digital alterations target JPEG EXIF metadata and ICAO 9303
+      MRZ (Machine Readable Zone) check-digit recalculation. The AAMVA barcode (PDF417
+      format on US DLs) contains 45+ fields; attackers must recalculate the CRC-16
+      checksum. Detection combines MRZ digit validation, barcode-vs-visual field consistency,
+      and micro-print resolution analysis at 600+ DPI.
+    prevalence_weight: 2.0
+    generation_params:
+      document_types:
+        - drivers_license
+        - passport
+      mrz_check_digit_valid: true
+      barcode_format: PDF417
+      alteration_targets:
+        - dob
+        - name
+        - photo
+    expected_difficulty: 0.75
+  - vector_id: CP-001
+    name: EMV Shimming Attack
+    category: Card-Present & Contactless
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: A paper-thin shimming device inserted into the EMV chip
+      slot reads the card's Track-2 equivalent data from tag 57 during a legitimate
+      dip transaction. While EMV's CDA (Combined Data Authentication) prevents chip-clone
+      replay, the captured data enables magstripe fallback transactions at non-chip
+      terminals. The ICC data includes the PAN, expiry, and service code but not the
+      iCVV. Shimmed cards generate transactions with service code 201 (chip-capable)
+      but arrive as magstripe-entry (POS entry mode 90). Detection keys on service-code
+      mismatch and geographic impossibility between chip and swipe events.
+    prevalence_weight: 2.0
+    generation_params:
+      pos_entry_mode: 90
+      service_code_mismatch: true
+      fallback_terminal_ratio: 0.15
+      geo_velocity_check: true
+      amount_profile: elevated
+    expected_difficulty: 0.4
+  - vector_id: CP-002
+    name: NFC Relay & Replay Attack
+    category: Card-Present & Contactless
+    modality: behavioral
+    network_level: multi_issuer
+    real_world_grounding: Two colluding devices relay ISO 14443-A/B APDU commands
+      between a victim's contactless card (or mobile wallet) and a remote POS terminal
+      in real time via TCP/IP tunnel. The relay adds 50-200ms latency detectable via
+      EMV kernel timing analysis (Visa's VCPS mandates <500ms total transaction time).
+      NFCGate (Android) demonstrates this at distances >1000km. Defenses include distance-bounding
+      protocols (ISO/IEC 14443-3 timing constraints) and ambient-sensor correlation
+      (accelerometer, barometer data from the phone during tap).
+    prevalence_weight: 2.0
+    generation_params:
+      relay_latency_ms:
+        - 50
+        - 200
+      max_distance_km: 1000
+      apdu_command_set:
+        - SELECT
+        - GPO
+        - READ_RECORD
+      ambient_sensor_spoof: false
+    expected_difficulty: 0.8
+  - vector_id: CP-003
+    name: Magstripe Cloning from Shimmed Data
+    category: Card-Present & Contactless
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: Encodes shimmed Track-2 data onto blank ISO 7811 magstripe
+      cards using a MSR605X writer. The counterfeit card is used at ATMs or POS terminals
+      that still accept magstripe fallback (estimated 15% of US terminals). The CVV/CVC
+      on the magstripe (CVV1) differs from the iCVV on the chip, so issuers checking
+      iCVV-vs-CVV1 mismatch can detect clones. Average cash-out is $800-$2,500 per
+      card across 3-5 ATM withdrawals within a 4-hour window before the card is blocked.
+    prevalence_weight: 5.0
+    generation_params:
+      withdrawals_per_card:
+        - 3
+        - 5
+      atm_amount_usd:
+        - 200
+        - 500
+      cash_out_window_hours: 4
+      cvv1_icvv_mismatch_flag: true
+      amount_profile: normal
+    expected_difficulty: 0.35
+  - vector_id: CP-004
+    name: Contactless Transaction Replay
+    category: Card-Present & Contactless
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: Captures a Visa payWave or Mastercard PayPass contactless
+      ARQC (Application Request Cryptogram) from one terminal and attempts replay
+      at another. Modern EMV contactless uses a dynamic ATC (Application Transaction
+      Counter) incremented per transaction, making direct replay fail. However, pre-play
+      attacks predict the next ATC and pre-compute a valid ARQC using a compromised
+      session key. Detection relies on ATC-gap monitoring (gaps >1 between consecutive
+      transactions indicate skimming) and terminal-ID cross-referencing.
+    prevalence_weight: 2.0
+    generation_params:
+      atc_gap_threshold: 1
+      arqc_precompute: true
+      terminal_ids_per_card:
+        - 1
+        - 3
+      max_replay_window_seconds: 30
+      amount_profile: normal
+    expected_difficulty: 0.7
+  - vector_id: CNP-001
+    name: BIN Attack Card Enumeration
+    category: Card-Not-Present & E-Commerce
+    modality: tabular
+    network_level: multi_issuer
+    real_world_grounding: 'Automated scripts test card numbers by iterating through
+      a 6-digit BIN prefix (IIN per ISO/IEC 7812) and generating valid Luhn check
+      digits. Each candidate is tested with $0.00-$1.00 authorisation attempts against
+      merchant APIs with weak velocity controls. A single BIN block of 10^9 PANs yields
+      ~1M valid cards at 0.1% hit rate. Visa Transaction Advisor detects this via
+      auth-attempt velocity exceeding 10 attempts/second per BIN and decline-code
+      clustering (05: Do Not Honor, 14: Invalid Card).'
+    prevalence_weight: 5.0
+    generation_params:
+      bin_prefix_count: 20
+      attempts_per_second:
+        - 5
+        - 50
+      test_amount_usd:
+        - 0.0
+        - 1.0
+      luhn_valid_only: true
+      amount_profile: suppressed
+    expected_difficulty: 0.3
+  - vector_id: CNP-002
+    name: Stolen Card-on-File Checkout
+    category: Card-Not-Present & E-Commerce
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: Uses account-takeover access to make purchases via stored
+      payment tokens on e-commerce platforms. The attacker changes the shipping address
+      to a drop location while leaving the billing address intact, exploiting AVS
+      (Address Verification Service) partial-match logic that only checks the numeric
+      portion of the street address and ZIP. The median fraudulent order is $180 for
+      digital goods (instant delivery, no shipping intercept). EMV 3DS 2.0 challenge-flow
+      bypass uses a rooted device to intercept and auto-fill OTP SMS via accessibility
+      APIs.
+    prevalence_weight: 5.0
+    generation_params:
+      order_amount_usd:
+        - 50
+        - 500
+      avs_match_level: partial_zip
+      shipping_change: true
+      digital_goods_ratio: 0.6
+      amount_profile: normal
+    expected_difficulty: 0.45
+  - vector_id: CNP-003
+    name: 3-D Secure Downgrade Attack
+    category: Card-Not-Present & E-Commerce
+    modality: tabular
+    network_level: multi_issuer
+    real_world_grounding: Exploits merchants that fall back to 3DS 1.0 or non-3DS
+      flows when the issuer ACS (Access Control Server) is unreachable. The attacker
+      intentionally triggers ACS timeouts by flooding the issuer's directory server
+      (Visa VDE / MC MDE) with concurrent VEReq messages, forcing a liability shift
+      back to the merchant. EMVCo 3DS 2.3.1 spec introduced decoupled authentication
+      as a mitigation, but adoption remains at ~40% of issuers. Detection monitors
+      ACS-timeout rates per BIN exceeding baseline by >2 standard deviations.
+    prevalence_weight: 4.0
+    generation_params:
+      concurrent_vereq_flood: 1000
+      acs_timeout_ms: 5000
+      fallback_to_non_3ds: true
+      liability_shift: merchant
+      amount_profile: elevated
+    expected_difficulty: 0.6
+  - vector_id: CNP-004
+    name: Gift Card Balance Draining
+    category: Card-Not-Present & E-Commerce
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: Attackers use barcode/magstripe readers in retail stores
+      to capture gift card numbers before activation, then monitor balances via retailer
+      APIs (polling every 60s). Once a victim loads value, the attacker immediately
+      spends via online checkout or converts to cryptocurrency through Paxful/Bitrefill.
+      A fraud ring typically monitors 500-2,000 cards simultaneously. Graph detection
+      links the attacker's device fingerprints, IP addresses, and redemption merchant
+      accounts across card clusters.
+    prevalence_weight: 2.0
+    generation_params:
+      monitored_cards:
+        - 500
+        - 2000
+      polling_interval_seconds: 60
+      drain_latency_seconds:
+        - 30
+        - 300
+      conversion_method:
+        - online_purchase
+        - crypto_exchange
+      amount_profile: elevated
+    expected_difficulty: 0.55
+  - vector_id: RT-001
+    name: RTP Authorized Push Payment Fraud
+    category: Real-Time & Faster Payment Rails
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: Exploits the irrevocability of RTP (The Clearing House)
+      and FedNow payments, which settle in <10 seconds with no chargeback mechanism.
+      The attacker socially engineers the victim into initiating a credit transfer
+      via ISO 20022 pacs.008 message. The receiving account is a prepaid debit card
+      opened with synthetic ID, cashed out within 15 minutes. Average loss per incident
+      is $7,500. Detection requires real-time scoring within the 3-5 second RTP processing
+      window using payee-account age, first-party velocity, and beneficiary-name fuzzy
+      matching.
+    prevalence_weight: 5.0
+    generation_params:
+      settlement_window_seconds: 10
+      cashout_window_minutes: 15
+      amount_range_usd:
+        - 1000
+        - 25000
+      iso20022_message_type: pacs.008
+      amount_profile: high_value
+    expected_difficulty: 0.65
+  - vector_id: RT-002
+    name: FedNow Mule Chain Layering
+    category: Real-Time & Faster Payment Rails
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: A chain of 4-7 mule accounts at different FedNow-participating
+      banks rapidly layers stolen funds through successive instant transfers, each
+      within 10 seconds. The total layering cycle completes in under 2 minutes, outpacing
+      manual SAR filing (FinCEN Form 111). Each hop splits the funds 60/40 to create
+      branching paths. Graph analysis targets fan-out patterns, account-age clustering
+      (<30 days), and temporal compression of multi-hop chains where inter-transfer
+      intervals are <60 seconds.
+    prevalence_weight: 2.0
+    generation_params:
+      chain_length:
+        - 4
+        - 7
+      split_ratio:
+        - 0.6
+        - 0.4
+      mule_account_age_days:
+        - 7
+        - 30
+      inter_hop_interval_seconds:
+        - 5
+        - 60
+      amount_profile: elevated
+    expected_difficulty: 0.8
+  - vector_id: RT-003
+    name: Instant Payment Reversal Abuse
+    category: Real-Time & Faster Payment Rails
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: Exploits race conditions in payment-reversal logic where
+      a pacs.004 (PaymentReturn) message is submitted within milliseconds of the original
+      pacs.008 credit transfer. In some implementations, the return message is processed
+      before the original debit is fully committed, resulting in a net credit to the
+      sender. This yields a double-credit window of 50-200ms depending on the core
+      banking system's transaction isolation level. Detection requires atomic debit-credit
+      pairing with sequence-number validation.
+    prevalence_weight: 2.0
+    generation_params:
+      reversal_delay_ms:
+        - 10
+        - 200
+      double_credit_exploit: true
+      target_amount_usd:
+        - 1000
+        - 10000
+      iso20022_return_type: pacs.004
+      amount_profile: elevated
+    expected_difficulty: 0.55
+  - vector_id: RT-004
+    name: Cross-Border SEPA Instant Exploitation
+    category: Real-Time & Faster Payment Rails
+    modality: tabular
+    network_level: multi_issuer
+    real_world_grounding: "Leverages the 10-second settlement guarantee of SEPA Instant\
+      \ (SCT Inst, max \u20AC100,000 per transaction since Jan 2025 regulation update)\
+      \ across the 36-country SEPA zone. Fraudsters exploit jurisdictional gaps where\
+      \ originating-country sanctions screening (EU Regulation 2015/847 wire transfer\
+      \ rules) uses different watchlists than the beneficiary country. The IBAN structure\
+      \ (ISO 13616) is valid but the beneficiary is a shell company in a low-KYC jurisdiction.\
+      \ Detection combines IBAN-country risk scoring with beneficiary-entity age and\
+      \ cross-border velocity."
+    prevalence_weight: 2.0
+    generation_params:
+      iban_countries:
+        - MT
+        - CY
+        - EE
+        - LT
+      amount_range_eur:
+        - 5000
+        - 100000
+      shell_company_age_days:
+        - 14
+        - 90
+      sanctions_list_gap: true
+      amount_profile: high_value
+    expected_difficulty: 0.7
+  - vector_id: B2B-001
+    name: ACH Originator Impersonation
+    category: Business Payments & B2B Rails
+    modality: tabular
+    network_level: multi_issuer
+    real_world_grounding: Attacker registers as an ACH Third-Party Sender (TPS) through
+      a sponsoring ODFI with weak due-diligence, then submits fraudulent CCD (Corporate
+      Credit or Debit) entries via NACHA's batch file format (PPD/CCD SEC codes).
+      Each batch can contain thousands of debits across multiple RDFIs. Nacha reported
+      $486M in ACH fraud losses in 2023. Detection targets anomalous originator-ID
+      (company ID field in the batch header) velocity, first-use RDFI routing numbers,
+      and debit amounts clustering near the $25,000 single-entry reporting threshold.
+    prevalence_weight: 5.0
+    generation_params:
+      entries_per_batch:
+        - 100
+        - 5000
+      sec_code: CCD
+      debit_amount_range_usd:
+        - 500
+        - 24999
+      originator_age_days:
+        - 7
+        - 30
+      amount_profile: high_value
+    expected_difficulty: 0.6
+  - vector_id: B2B-002
+    name: Vendor Invoice Redirect via Wire
+    category: Business Payments & B2B Rails
+    modality: text
+    network_level: multi_issuer
+    real_world_grounding: Compromise of a vendor's email or ERP portal to modify SWIFT
+      MT103 wire instructions on a legitimate pending invoice. The attacker changes
+      field 59 (Beneficiary Customer) to a controlled account while preserving the
+      invoice number and amount. Average wire fraud loss is $125,000 per incident
+      (FBI IC3 2023). Detection requires automated comparison of beneficiary SWIFT
+      BIC / IBAN against the historical payment-counterparty graph and flagging first-time
+      beneficiary changes within 72 hours of an email rule modification.
+    prevalence_weight: 5.0
+    generation_params:
+      invoice_amount_usd:
+        - 10000
+        - 500000
+      swift_message_type: MT103
+      beneficiary_field: 59
+      email_rule_change_hours:
+        - 1
+        - 72
+    expected_difficulty: 0.65
+  - vector_id: B2B-003
+    name: Payroll Diversion Attack
+    category: Business Payments & B2B Rails
+    modality: behavioral
+    network_level: single_issuer
+    real_world_grounding: Attacker gains access to an employee self-service HR portal
+      (Workday, ADP, BambooHR) via credential phishing and redirects direct-deposit
+      to a controlled account. The change is timed to execute 1-3 days before payroll
+      run to minimise detection window. FBI reported $68M in payroll diversion losses
+      in 2022. Behavioral signals include login from a new device/IP within 48h of
+      a banking-detail change, session duration anomalies, and navigation patterns
+      going directly to payment settings without visiting other HR pages.
+    prevalence_weight: 5.0
+    generation_params:
+      change_to_payroll_gap_days:
+        - 1
+        - 3
+      new_device_login: true
+      session_pages_visited:
+        - 1
+        - 3
+      diversion_amount_per_check_usd:
+        - 2000
+        - 15000
+    expected_difficulty: 0.5
+  - vector_id: B2B-004
+    name: Supply Chain Payment Interception
+    category: Business Payments & B2B Rails
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: Man-in-the-middle insertion into a multi-tier supply chain
+      payment flow where the attacker creates a shell intermediary company that mirrors
+      a legitimate tier-2 supplier. The shell company is registered with a similar
+      name (e.g., "Acme Logistics LLC" vs "Acme Logistcs LLC") and valid EIN. Invoice
+      routing flows through the shell, which skims 5-15% before forwarding the remainder.
+      Graph analysis detects newly inserted nodes in established buyer-supplier chains,
+      entity-name fuzzy-match clusters, and payment-amount discrepancies between tiers.
+    prevalence_weight: 4.0
+    generation_params:
+      supply_chain_depth:
+        - 3
+        - 5
+      skim_percentage:
+        - 0.05
+        - 0.15
+      shell_entity_name_similarity: 0.92
+      shell_age_days:
+        - 14
+        - 60
+      amount_profile: high_value
+    expected_difficulty: 0.75
+  - vector_id: CR-001
+    name: Mixer / Tumbler Layering
+    category: Crypto & Digital Asset Payments
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: Routes stolen cryptocurrency through mixing services (e.g.,
+      Tornado Cash, Wasabi Wallet CoinJoin) that break the on-chain link between source
+      and destination addresses. A typical mix uses 3-7 hops across 50-200 intermediate
+      wallets with randomized delays (0.5-48 hours) and amounts (split into 0.1-10
+      ETH chunks). Chainalysis estimates $7.8B was laundered through mixers in 2022.
+      Detection via taint-flow analysis on the UTXO/account model, identifying clusters
+      of wallets with uniform gas-price selection and nonce sequencing patterns.
+    prevalence_weight: 5.0
+    generation_params:
+      hops:
+        - 3
+        - 7
+      intermediate_wallets:
+        - 50
+        - 200
+      delay_hours:
+        - 0.5
+        - 48
+      chunk_size_eth:
+        - 0.1
+        - 10.0
+      amount_profile: elevated
+    expected_difficulty: 0.85
+  - vector_id: CR-002
+    name: Flash Loan Oracle Manipulation
+    category: Crypto & Digital Asset Payments
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: "Executes an atomic transaction on EVM chains using Aave/dYdX\
+      \ flash loans to temporarily manipulate a DEX price oracle (e.g., Uniswap TWAP),\
+      \ exploit the mispriced collateral on a lending protocol, and repay the loan\
+      \ within a single block (~12s on Ethereum). The Euler Finance attack ($197M,\
+      \ March 2023) used this exact pattern. Key signals are single-block borrow-swap-liquidate-repay\
+      \ sequences, abnormal pool-reserve ratios exceeding 3\u03C3 from the 24h mean,\
+      \ and gas prices >500 gwei indicating MEV-boosted priority."
+    prevalence_weight: 5.0
+    generation_params:
+      flash_loan_amount_usd:
+        - 1000000
+        - 50000000
+      oracle_deviation_sigma: 3.0
+      block_window: 1
+      gas_price_gwei:
+        - 100
+        - 1000
+      amount_profile: high_value
+    expected_difficulty: 0.9
+  - vector_id: CR-003
+    name: Pig Butchering Crypto On-Ramp
+    category: Crypto & Digital Asset Payments
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: Long-con social engineering (45-90 days) culminating in
+      the victim depositing fiat via bank wire or P2P (Zelle/Venmo) to a crypto exchange,
+      then transferring to a fraudster-controlled wallet disguised as a "high-yield
+      investment platform." FinCEN Advisory FIN-2023-A007 details the typology. Average
+      victim loss is $47,000. Graph detection links fiat on-ramp bank accounts to
+      crypto exchange deposit addresses, then traces on-chain flows to known consolidation
+      wallets associated with Southeast Asian scam compounds.
+    prevalence_weight: 5.0
+    generation_params:
+      grooming_days:
+        - 45
+        - 90
+      fiat_deposits:
+        - 3
+        - 15
+      total_loss_usd:
+        - 10000
+        - 200000
+      consolidation_wallet_hops:
+        - 2
+        - 5
+      amount_profile: high_value
+    expected_difficulty: 0.8
+  - vector_id: CR-004
+    name: Dusting Attack for Wallet De-Anonymization
+    category: Crypto & Digital Asset Payments
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: "Sends tiny amounts of cryptocurrency (dust \u2014 e.g.,\
+      \ 546 satoshis on Bitcoin, the minimum non-dust output) to thousands of wallets,\
+      \ then monitors the UTXO graph to observe when dust is consolidated with other\
+      \ inputs, linking previously unconnected addresses to a single entity. Binance\
+      \ documented this pattern affecting 500,000+ wallets in 2019. Detection identifies\
+      \ incoming transactions below the economic-spend threshold (fee > value) from\
+      \ wallets with fan-out patterns exceeding 1000 outputs per transaction."
+    prevalence_weight: 2.0
+    generation_params:
+      amount_range_usd:
+        - 0.01
+        - 10
+      dust_amount_satoshis: 546
+      target_wallets:
+        - 1000
+        - 50000
+      monitoring_days:
+        - 30
+        - 180
+      fan_out_per_tx:
+        - 500
+        - 5000
+      amount_profile: suppressed
+    expected_difficulty: 0.6
+  - vector_id: MA-001
+    name: Adversarial Transaction Perturbation
+    category: Meta-Attacks on AI Defenses
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: "Applies gradient-based perturbations (FGSM, PGD) to transaction\
+      \ features to evade ML fraud classifiers. The attacker probes the model's decision\
+      \ boundary by submitting transactions with systematically varied amounts ($X\
+      \ \xB1 \u03B4), timestamps (\xB1minutes), and MCC codes to find the minimal\
+      \ perturbation that flips the classification from fraud to legitimate. Research\
+      \ (Cartella et al., 2021) showed that perturbing just 2-3 features by <5% can\
+      \ reduce XGBoost detection rates from 95% to 40%. Detection via input distribution\
+      \ monitoring (KS-test on feature marginals per hour)."
+    prevalence_weight: 5.0
+    generation_params:
+      perturbation_method: PGD
+      epsilon: 0.05
+      features_to_perturb:
+        - amount
+        - timestamp
+        - mcc
+      probe_transactions: 500
+      amount_profile: normal
+    expected_difficulty: 0.85
+  - vector_id: MA-002
+    name: Model Inversion via API Probing
+    category: Meta-Attacks on AI Defenses
+    modality: behavioral
+    network_level: single_issuer
+    real_world_grounding: "Systematically queries a fraud-scoring API endpoint to\
+      \ reconstruct the model's learned feature importances and decision thresholds.\
+      \ By observing score deltas for controlled feature changes (e.g., amount from\
+      \ $100\u2192$200 while holding all else constant), the attacker reverse-engineers\
+      \ the model's partial dependence curves. Fredrikson et al. (2015) demonstrated\
+      \ this against ML-as-a-Service APIs with <10,000 queries. Detection monitors\
+      \ per-API-key query volume, feature-variance patterns (low entropy in non-target\
+      \ features indicating ceteris-paribus probing), and score-request timing uniformity."
+    prevalence_weight: 5.0
+    generation_params:
+      api_queries: 10000
+      feature_sweep_step: 0.01
+      held_constant_features: 20
+      query_interval_ms:
+        - 100
+        - 500
+      perturbed_dimensions:
+        - session_velocity
+        - request_interval
+      deviation_magnitude: 5.0
+    expected_difficulty: 0.75
+  - vector_id: MA-003
+    name: Slow-Drift Concept Poisoning
+    category: Meta-Attacks on AI Defenses
+    modality: behavioral
+    network_level: multi_issuer
+    real_world_grounding: Gradually shifts the distribution of fraudulent transactions
+      over weeks to months, exploiting models that retrain on recent data windows.
+      The attacker introduces borderline-fraud transactions with incrementally modified
+      features (e.g., shifting average amount upward by $50/week) so that each retraining
+      cycle incorporates the shifted distribution as normal. After 8-12 retraining
+      cycles, the model's decision boundary has drifted enough to pass full-scale
+      attacks. Detection via population stability index (PSI > 0.25 between consecutive
+      training windows) and champion-challenger model divergence monitoring.
+    prevalence_weight: 5.0
+    generation_params:
+      drift_increment_per_cycle: 0.02
+      retraining_cycles:
+        - 8
+        - 16
+      borderline_transactions_per_day:
+        - 50
+        - 200
+      psi_alert_threshold: 0.25
+      perturbed_dimensions:
+        - typing_cadence
+        - session_length
+      deviation_magnitude: 2.0
+    expected_difficulty: 0.9
+  - vector_id: MA-004
+    name: Label Poisoning via Feedback Loop
+    category: Meta-Attacks on AI Defenses
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: "Injects mislabeled transactions into the feedback loop\
+      \ used for model retraining. The attacker conducts legitimate-looking transactions\
+      \ that are later disputed as fraud (false chargebacks), or conducts actual fraud\
+      \ that goes unreported, corrupting the ground-truth labels. With 2-5% label\
+      \ noise injection, model AUC degrades by 3-8% within 2 retraining cycles (Biggio\
+      \ & Roli, 2018). Detection compares chargeback rates per merchant/cardholder\
+      \ against population baselines and flags label-flip rates exceeding 2\u03C3."
+    prevalence_weight: 4.0
+    generation_params:
+      label_noise_rate:
+        - 0.02
+        - 0.05
+      false_chargeback_ratio: 0.03
+      auc_degradation_target: 0.05
+      injection_duration_days:
+        - 30
+        - 90
+      amount_profile: normal
+    expected_difficulty: 0.8
+  - vector_id: FI-001
+    name: Residential Proxy Rotation Network
+    category: Fraud Infrastructure as a Service
+    modality: behavioral
+    network_level: multi_issuer
+    real_world_grounding: 'Commercial residential proxy services (911.re successor
+      networks, SOAX, Bright Data) route fraud traffic through compromised IoT devices
+      and SDK-bundled mobile apps, providing IP addresses that pass GeoIP and ISP-type
+      checks. A typical fraud operation rotates through 5,000-50,000 residential IPs
+      per day. The proxied sessions exhibit distinctive TCP/IP stack fingerprints:
+      inconsistent TTL values (mobile OS TTL=64 but traffic shows TTL=128 from Windows
+      tunnel), MSS mismatches, and TLS ClientHello JA3 hashes that don''t match the
+      claimed User-Agent browser.'
+    prevalence_weight: 2.0
+    generation_params:
+      proxy_pool_size:
+        - 5000
+        - 50000
+      rotation_interval_minutes:
+        - 1
+        - 10
+      ttl_mismatch_ratio: 0.7
+      ja3_ua_consistency_check: true
+    expected_difficulty: 0.65
+  - vector_id: FI-002
+    name: Fullz Marketplace Supply Chain
+    category: Fraud Infrastructure as a Service
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: Dark-web marketplaces (Brian's Club, BidenCash) sell "fullz"
+      packages (PAN + CVV2 + SSN + DOB + billing address) for $15-$80 per identity,
+      with premium "with selfie" packages at $100-$200. A single breach (e.g., Capital
+      One 2019, 100M records) seeds multiple marketplace listings. Graph detection
+      links buyer clusters (shared BTC payment addresses, PGP key reuse, Tor exit-node
+      correlation) to downstream fraud events by matching compromised PAN subsets
+      against issuer fraud-reported cards with <30 day lag from listing date.
+    prevalence_weight: 5.0
+    generation_params:
+      fullz_price_usd:
+        - 15
+        - 200
+      identities_per_listing:
+        - 100
+        - 50000
+      breach_to_listing_lag_days:
+        - 7
+        - 90
+      buyer_cluster_size:
+        - 5
+        - 50
+      amount_profile: normal
+    expected_difficulty: 0.7
+  - vector_id: FI-003
+    name: Fraud-as-a-Service Telegram Marketplace
+    category: Fraud Infrastructure as a Service
+    modality: text
+    network_level: multi_issuer
+    real_world_grounding: 'Telegram channels and bots offering turnkey fraud toolkits:
+      OTP- interception bots ($200/month), phishing-kit generators with real-time
+      panel access ($500 one-time), and cash-out coordination channels. Group-IB identified
+      2,900+ active fraud Telegram channels in 2023. Messages follow structured templates:
+      service offerings with pricing tables, escrow/guarantor references, and proof-of-work
+      screenshots. NLP detection targets financial-service terminology co-occurring
+      with criminal slang, Cyrillic-Latin code switching, and invite-link propagation
+      velocity across channels.'
+    prevalence_weight: 5.0
+    generation_params:
+      channel_messages_per_day:
+        - 50
+        - 500
+      service_categories:
+        - otp_bot
+        - phish_kit
+        - cashout
+        - drops
+      pricing_usd:
+        - 50
+        - 2000
+      invite_link_propagation_hops:
+        - 3
+        - 10
+    expected_difficulty: 0.55
+  - vector_id: FI-004
+    name: Drop Account Network Orchestration
+    category: Fraud Infrastructure as a Service
+    modality: graph
+    network_level: multi_issuer
+    real_world_grounding: 'Coordinated network of 20-100 bank accounts opened with
+      recruited money mules or synthetic identities, used as transient repositories
+      for laundering stolen funds. Each drop account has a lifespan of 7-21 days before
+      closure. The network exhibits characteristic graph signatures: star topology
+      with a central controller account, uniform deposit amounts (just below $3,000
+      CTR structuring threshold), and synchronized opening/closing dates. FinCEN SAR
+      data shows 40% of mule networks share at least one address, phone number, or
+      device across 3+ accounts.'
+    prevalence_weight: 5.0
+    generation_params:
+      accounts_per_network:
+        - 20
+        - 100
+      account_lifespan_days:
+        - 7
+        - 21
+      deposit_amount_usd:
+        - 2000
+        - 2999
+      shared_attributes_min: 3
+      amount_profile: elevated
+    expected_difficulty: 0.65
+  - vector_id: CC-001
+    name: Money Mule Recruitment Chain
+    category: Cross-Cutting Vulnerabilities
+    modality: text
+    network_level: multi_issuer
+    real_world_grounding: 'Recruitment of unwitting money mules via fake job postings
+      on LinkedIn, Indeed, and university career boards offering "payment processing"
+      or "financial coordinator" roles at $3,000-$5,000/month. The recruit receives
+      funds into their personal account and forwards 85-90% via wire or crypto. Europol''s
+      EMMA initiative identified 10,736 mules across 26 countries in 2023. NLP detection
+      on job postings targets red-flag phrases: "receive and forward payments," "no
+      experience needed," "work from home," combined with salary outlier analysis
+      against BLS occupational wage data.'
+    prevalence_weight: 5.0
+    generation_params:
+      job_platforms:
+        - linkedin
+        - indeed
+        - university_boards
+      salary_offer_monthly_usd:
+        - 3000
+        - 5000
+      forwarding_percentage:
+        - 0.85
+        - 0.9
+      posting_lifetime_days:
+        - 3
+        - 14
+    expected_difficulty: 0.5
+  - vector_id: CC-002
+    name: Cross-Channel Session Hijacking
+    category: Cross-Cutting Vulnerabilities
+    modality: behavioral
+    network_level: single_issuer
+    real_world_grounding: Attacker captures a session token from the mobile banking
+      app (via MitM on compromised WiFi or malware-injected WebView) and replays it
+      on the desktop web portal within the token's validity window (typically 15-30
+      minutes). The cross-channel hop exploits banks that don't bind session tokens
+      to device fingerprint or TLS channel binding (RFC 5929 tls-unique). Detection
+      relies on concurrent-session detection (same token, different User-Agent / IP),
+      device-fingerprint mismatch between token-issuing and token-consuming sessions,
+      and geographic impossibility checks between mobile-GPS and desktop-GeoIP.
+    prevalence_weight: 2.0
+    generation_params:
+      token_validity_minutes:
+        - 15
+        - 30
+      channel_hop:
+        - mobile_to_web
+        - web_to_mobile
+      device_fingerprint_match: false
+      geo_distance_km_threshold: 100
+      perturbed_dimensions:
+        - geo
+        - device_fingerprint
+        - login_hour
+      deviation_magnitude: 5.0
+    expected_difficulty: 0.55
+  - vector_id: CC-003
+    name: Refund & Chargeback Abuse
+    category: Cross-Cutting Vulnerabilities
+    modality: tabular
+    network_level: single_issuer
+    real_world_grounding: 'First-party fraud where the cardholder makes a legitimate
+      purchase then files a false chargeback claiming the item was not received (Visa
+      reason code 13.1) or not as described (13.3). Mastercard estimates friendly
+      fraud at $48B globally. Serial abusers average 4.2 chargebacks per year across
+      multiple merchants. Detection combines cardholder chargeback-rate scoring (>2
+      per 120 days), delivery-confirmation cross-referencing (carrier tracking API
+      data), and merchant-category clustering (high-risk MCCs: 5944, 5999, 7995).'
+    prevalence_weight: 5.0
+    generation_params:
+      chargebacks_per_year:
+        - 3
+        - 10
+      reason_codes:
+        - '13.1'
+        - '13.3'
+        - '10.4'
+      purchase_amount_usd:
+        - 50
+        - 1000
+      delivery_confirmed: true
+      amount_profile: normal
+    expected_difficulty: 0.4
+  - vector_id: CC-004
+    name: Voice Clone for Phone Banking Auth
+    category: Cross-Cutting Vulnerabilities
+    modality: audio_visual
+    network_level: single_issuer
+    real_world_grounding: 'Uses text-to-speech voice cloning (e.g., ElevenLabs, VALL-E)
+      trained on 3-10 seconds of target audio scraped from social media or voicemail
+      greetings. The synthetic voice is used to pass IVR voice-biometric systems (Nuance
+      Gatekeeper, Pindrop) during phone banking authentication. Current cloning models
+      achieve 85-95% speaker-verification acceptance rates against older GMM-UBM systems,
+      dropping to 40-60% against neural-network-based anti-spoofing (Res2Net with
+      OC-Softmax). Detection via replay- attack countermeasures: spectral analysis
+      showing unnaturally smooth formant transitions and absence of micro-perturbations
+      from laryngeal biomechanics.'
+    prevalence_weight: 4.0
+    generation_params:
+      training_audio_seconds:
+        - 3
+        - 10
+      voice_model:
+        - elevenlabs
+        - vall_e
+      target_system:
+        - ivr_voice_biometric
+        - phone_banking
+      acceptance_rate_target: 0.85
+    expected_difficulty: 0.8

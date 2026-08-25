@@ -1,0 +1,10 @@
+[project]
+name = "fraud-redblue"
+version = "0.1.0"
+description = "Fraud Red-Team / Blue-Team adversarial system"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]

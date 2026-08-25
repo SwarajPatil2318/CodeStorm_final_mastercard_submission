@@ -1,0 +1,33 @@
+vectors:
+- category: Crypto & Digital Asset Payments
+  expected_difficulty: 0.85
+  generation_params:
+    amount_profile: elevated
+    chunk_size_eth:
+    - 0.1
+    - 10.0
+    delay_hours:
+    - 0.5
+    - 48
+    fan_out_ratio: 100.0
+    hops:
+    - 3
+    - 7
+    intermediate_wallets:
+    - 50
+    - 200
+    ring_size:
+    - 1000
+    - 2000
+  modality: graph
+  name: Mixer / Tumbler Layering
+  network_level: multi_issuer
+  prevalence_weight: 5.0
+  real_world_grounding: Routes stolen cryptocurrency through mixing services (e.g.,
+    Tornado Cash, Wasabi Wallet CoinJoin) that break the on-chain link between source
+    and destination addresses. A typical mix uses 3-7 hops across 50-200 intermediate
+    wallets with randomized delays (0.5-48 hours) and amounts (split into 0.1-10 ETH
+    chunks). Chainalysis estimates $7.8B was laundered through mixers in 2022. Detection
+    via taint-flow analysis on the UTXO/account model, identifying clusters of wallets
+    with uniform gas-price selection and nonce sequencing patterns.
+  vector_id: CR-001

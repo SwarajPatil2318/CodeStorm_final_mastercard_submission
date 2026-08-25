@@ -1,0 +1,28 @@
+# Fraud Simulation Scenarios
+
+real_world:
+  total_n: 100000
+  tabular_fraud_rate: 0.02    # Baseline global average for general card fraud (~200bps)
+  graph_fraud_rate: 0.04      # Graph structures usually catch slightly higher concentrations of organized rings
+  behavioral_fraud_rate: 0.10 # Account Takeover/bots represent a larger share of session anomalies
+  text_legit_ratio: 0.5       # Ensures classifier sees balanced legitimate/phishing text to avoid channel bias
+  av_fraud_rate: 0.10         # Deepfakes/synthetic docs still rare broadly, but concentrated in high-friction checkpoints
+  vector_filter: null         # All vectors eligible for a complete baseline
+  weighting: prevalence       # Accurate real-world simulation requires scaling by actual observed frequency
+
+rtp_stress_test:
+  total_n: 50000
+  tabular_fraud_rate: 0.15    # Deliberately elevated stress condition to test system breaking point
+  graph_fraud_rate: 0.10      # High ring activity typical of coordinated instant-payment cashout networks
+  vector_filter:
+    payment_rail: [RTP, P2P, UPI]
+  weighting: uniform          # Stress testing requires even coverage across all possible RTP vectors, rather than missing rare edge-cases due to prevalence-skew
+
+genai_emergence:
+  total_n: 75000
+  tabular_fraud_rate: 0.05    # Slightly elevated baseline due to AI-enabled scaling of traditional attacks
+  graph_fraud_rate: 0.06      # Modest bump in ring orchestration via autonomous tooling
+  behavioral_fraud_rate: 0.15 # Massive spike in automated AI prompt injections and script-driven session hijacking
+  vector_filter:
+    category: ["Identity Layer", "Social Engineering & Human Channel", "Meta-Attacks on AI Defenses"]
+  weighting: prevalence       # Simulates what actually scales highest when GenAI lowers the barrier to entry

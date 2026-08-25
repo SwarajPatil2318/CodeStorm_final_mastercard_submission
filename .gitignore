@@ -1,0 +1,7 @@
+data/generated/
+models/
+.venv/
+__pycache__/
+*.pyc
+*.log
+nohup.out
